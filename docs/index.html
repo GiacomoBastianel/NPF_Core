@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core day-ahead net positions and exchanges</title>
+<meta name="description" content="Map of day-ahead net positions and scheduled exchanges in the Core capacity calculation region, from JAO data.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="title">
+    <h1>Core day-ahead net positions &amp; exchanges</h1>
+    <p class="sub" id="range-label">Loading data…</p>
+  </div>
+  <div class="controls" role="group" aria-label="Time period">
+    <div class="chips" id="quick">
+      <button data-p="all" class="chip">All time</button>
+      <button data-p="last30" class="chip">Last 30 days</button>
+      <button data-p="last90" class="chip">Last 90 days</button>
+      <button data-p="last365" class="chip">Last 12 months</button>
+    </div>
+    <label class="field">Year
+      <select id="year"><option value="">–</option></select>
+    </label>
+    <label class="field">Month
+      <select id="month"><option value="">–</option></select>
+    </label>
+    <div class="field custom">
+      <span>Custom</span>
+      <input type="date" id="from" aria-label="From date">
+      <span aria-hidden="true">→</span>
+      <input type="date" id="to" aria-label="To date">
+      <button id="apply" class="chip">Apply</button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="map-wrap">
+    <div id="map" aria-label="Map of Core bidding zones"></div>
+    <div class="map-options">
+      <div class="seg" role="group" aria-label="Unit">
+        <button data-u="mw" class="on">Average MW</button>
+        <button data-u="twh">Net energy TWh</button>
+      </div>
+      <label class="check"><input type="checkbox" id="show-borders" checked> Border values</label>
+    </div>
+    <div class="legend" id="legend" aria-hidden="true"></div>
+  </section>
+
+  <aside class="panel">
+    <section id="detail" class="card">
+      <h2>How to read this map</h2>
+      <ul class="howto">
+        <li><b>Zone colour</b>: average day-ahead net position in the selected period.
+          <span class="sw exp"></span> blue = net exporter, <span class="sw imp"></span> red = net importer.</li>
+        <li><b>Arrows</b>: average net scheduled exchange on each Core border, pointing from the exporting
+          to the importing side. Thicker = larger.</li>
+        <li>Click a zone or an arrow for details and its history.</li>
+      </ul>
+      <p class="note">These are market results of Core flow-based day-ahead coupling (commercial exchanges),
+        not measured physical flows.</p>
+    </section>
+    <section class="card chart-card" id="chart-card" hidden>
+      <h3 id="chart-title"></h3>
+      <div class="chart-box"><canvas id="chart"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="table-head">
+        <h3>All values</h3>
+        <div class="seg small" role="group" aria-label="Table contents">
+          <button data-t="zones" class="on">Zones</button>
+          <button data-t="borders">Borders</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="table"></table></div>
+    </section>
+    <p class="foot">Data: <a href="https://publicationtool.jao.eu/core/" target="_blank" rel="noopener">JAO Publication Tool</a>
+      (Core netPos, scheduledExchanges), updated daily. <span id="generated"></span></p>
+  </aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

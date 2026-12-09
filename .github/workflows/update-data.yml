@@ -1,0 +1,64 @@
+name: Update JAO data
+
+on:
+  schedule:
+    # 13:17 and 19:17 CET: after SDAC results are published, plus a later catch-up run
+    - cron: "17 12 * * *"
+    - cron: "17 18 * * *"
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "Re-download from this delivery day (YYYY-MM-DD). Empty = continue from the last stored day"
+        required: false
+        default: ""
+      end:
+        description: "Last delivery day (YYYY-MM-DD). Empty = tomorrow"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download new data from JAO
+        env:
+          START: ${{ github.event.inputs.start }}
+          END: ${{ github.event.inputs.end }}
+        run: |
+          ARGS="--time-budget 300"
+          if [ -n "$START" ]; then ARGS="$ARGS --start $START"; fi
+          if [ -n "$END" ]; then ARGS="$ARGS --end $END"; fi
+          python scripts/fetch_jao.py $ARGS
+
+      - name: Build daily aggregates for the map
+        run: python scripts/build_daily.py
+
+      - name: Commit and push if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/data
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Update JAO data ($(date -u +%Y-%m-%dT%H:%MZ))"
+            git push
+          fi
