@@ -105,6 +105,7 @@
     h.set("p", state.period);
     if (state.unit !== "mw") h.set("u", state.unit);
     if (state.sel) h.set("s", (state.sel.kind === "border" ? "b:" : "z:") + state.sel.key);
+    if (NPF.hashExtra) for (const [k, v] of Object.entries(NPF.hashExtra())) if (v) h.set(k, v);
     history.replaceState(null, "", "#" + h.toString());
   }
 
@@ -443,7 +444,16 @@
     renderDetail(r);
     renderTable(r);
     writeHash();
+    if (NPF.onRender) NPF.onRender(r);
   }
+  // Small API shared with domains.js
+  const NPF = window.NPF = {
+    names: NAMES, short, fmtPower, fmtDate, css,
+    data: () => DATA,
+    range: () => currentRange(),
+    hashExtra: null, onRender: null,
+    invalidateMap: () => map && map.invalidateSize(),
+  };
 
   async function init() {
     HOWTO = $("#detail").innerHTML;
@@ -461,7 +471,9 @@
     $("#generated").textContent = `Last update ${DATA.generated.replace("T", " ").replace("Z", " UTC")}.`;
     buildControls();
     buildMap();
+    if (NPF.init) NPF.init();
     render();
   }
+  NPF.writeHash = () => writeHash();
   init();
 })();

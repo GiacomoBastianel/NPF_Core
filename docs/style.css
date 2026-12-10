@@ -143,3 +143,45 @@ tbody tr:hover, tbody tr.sel { background: var(--surface-2); }
   .zone-label { font-size: 11px; }
   .custom { flex-wrap: wrap; }
 }
+
+/* ---------- view switch & 2D domains ---------- */
+.views button { padding: 6px 14px; }
+body.dom .layout { display: none; }
+.dom-view { flex: 1; display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 0; }
+.dom-view[hidden] { display: none; }
+.dom-side { border-right: 1px solid var(--border); padding: 12px; overflow-y: auto; }
+.dom-side-head { display: flex; justify-content: space-between; align-items: baseline; }
+.link { font: inherit; font-size: 12px; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; }
+.dom-borders { list-style: none; margin: 8px 0 0; padding: 0; }
+.dom-borders li label { display: flex; justify-content: space-between; gap: 8px; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.dom-borders li label:hover { background: var(--surface-2); }
+.dom-borders .avg { color: var(--text-2); font-variant-numeric: tabular-nums; font-size: 12px; }
+.dom-main { overflow-y: auto; padding: 12px 16px; }
+.dom-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.stepper { display: inline-flex; gap: 4px; }
+.stepper .chip { padding: 4px 8px; }
+.dom-note { margin: 8px 0 12px; max-width: 980px; line-height: 1.6; }
+.dot, .dom-note .sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; vertical-align: 0; margin: 0 3px 0 8px; }
+.dom-note .sw { border-radius: 2px; }
+.dom-note > :first-child { margin-left: 0; }
+.dot.pts { background: var(--text-2); opacity: .6; }
+.dot.mkt { background: var(--text); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--text); }
+.sw.dom { background: var(--accent); opacity: .35; border: 1px solid var(--accent); }
+.dom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.dom-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+.dom-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.dom-card-head .sub { font-size: 12px; margin: 0; }
+.dom-card canvas { display: block; width: 100%; margin-top: 6px; cursor: crosshair; }
+.dom-lim { margin: 6px 0 0; font-size: 12px; color: var(--text-2); }
+.dom-lim ol { margin: 2px 0 0; padding-left: 18px; }
+.dom-lim li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dom-empty { color: var(--text-2); font-size: 13px; padding: 24px 0; }
+.dom-tip { position: fixed; z-index: 1000; pointer-events: none; background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12px; max-width: 360px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+@media (max-width: 900px) {
+  .dom-view { display: block; flex: none; }
+  .dom-side { border-right: 0; border-bottom: 1px solid var(--border); max-height: 240px; }
+  .dom-grid { grid-template-columns: minmax(0, 1fr); }
+  .dom-main { overflow: visible; }
+}
