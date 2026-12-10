@@ -16,7 +16,7 @@
   </div>
   <div class="seg views" role="tablist" aria-label="View">
     <button data-v="map" class="on" role="tab">Map</button>
-    <button data-v="dom" role="tab">2D domains</button>
+    <button data-v="dom" role="tab">2D net positions</button>
   </div>
   <div class="controls" role="group" aria-label="Time period">
     <div class="chips" id="quick">
@@ -98,15 +98,6 @@
   </aside>
   <div class="dom-main">
     <div class="dom-bar">
-      <label class="field">Domain of MTU
-        <select id="dom-day" aria-label="Domain day"></select>
-        <select id="dom-hour" aria-label="Domain hour"></select>
-      </label>
-      <span class="stepper">
-        <button class="chip" id="dom-prev" aria-label="Previous hour">◀</button>
-        <button class="chip" id="dom-next" aria-label="Next hour">▶</button>
-      </span>
-      <label class="check"><input type="checkbox" id="dom-show" checked> Show domain</label>
       <span class="field">Points
         <span class="seg small" role="group" aria-label="Points">
           <button data-pts="period" class="on">Selected period</button>
@@ -116,10 +107,8 @@
       <span class="sub" id="dom-count"></span>
     </div>
     <p class="note dom-note">
-      <span class="dot pts"></span> one point per hour: net positions of the two zones (hourly averages).
-      <span class="sw dom"></span> flow-based domain of the selected MTU, cut in the plane of the two zones:
-      all other zones stay at that MTU's market result, and any change in the two zones is offset equally by the other Core zones.
-      <span class="dot mkt"></span> market result of that MTU. Domains are kept for the last 90 days.
+      <span class="dot pts"></span> one point per hour: net positions of the two zones (hourly averages; 15-minute MTUs
+      are averaged per hour). The darker lines mark zero: top right means both zones export, bottom left both import.
     </p>
     <div id="dom-grid" class="dom-grid"></div>
   </div>

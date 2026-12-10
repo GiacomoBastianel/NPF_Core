@@ -15,10 +15,6 @@ on:
         description: "Last delivery day (YYYY-MM-DD). Empty = tomorrow"
         required: false
         default: ""
-      domain_days:
-        description: "Days of hourly flow-based domains to keep (rolling window)"
-        required: false
-        default: "90"
 
 permissions:
   contents: write
@@ -55,10 +51,10 @@ jobs:
       - name: Build daily aggregates for the map
         run: python scripts/build_daily.py
 
-      - name: Download flow-based domains (rolling window)
-        env:
-          DOMAIN_DAYS: ${{ github.event.inputs.domain_days || '90' }}
-        run: python scripts/fetch_domains.py --days "$DOMAIN_DAYS" --time-budget 120
+      # Flow-based domains are switched off for now. To bring them back, uncomment this step
+      # and set SHOW_DOMAINS = true in docs/domains.js.
+      # - name: Download flow-based domains (rolling window, 90 days)
+      #   run: python scripts/fetch_domains.py --days 90 --time-budget 120
 
       - name: Commit and push if anything changed
         run: |

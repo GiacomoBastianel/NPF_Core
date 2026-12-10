@@ -1,11 +1,13 @@
-/* 2D view: for each selected border A–B, hourly net positions of A (x) and B (y) as points, plus a 2D
-   slice of the flow-based domain of one MTU. Uses window.NPF from app.js. */
+/* 2D view: for each selected border A–B, hourly net positions of A (x) and B (y) as points.
+   The flow-based domain slice is switched off for now (SHOW_DOMAINS); set it to true and re-enable the
+   domain step in .github/workflows/update-data.yml to bring it back. Uses window.NPF from app.js. */
 (() => {
   "use strict";
   const NPF = window.NPF;
   const $ = (s) => document.querySelector(s);
   const CORE = ["AT", "BE", "CZ", "DE_LU", "FR", "HR", "HU", "NL", "PL", "RO", "SI", "SK"];
   const hubOf = (z) => (z === "DE_LU" ? "DE" : z);
+  const SHOW_DOMAINS = false;
 
   const st = { view: "map", borders: null, pts: "period", mtu: null, show: true };
   let HOURLY = null, INDEX = null, loading = null;
@@ -32,7 +34,8 @@
     if (h.get("dom") === "0") st.show = false;
   }
   NPF.hashExtra = () => st.view !== "dom" ? {} : {
-    v: "dom", b: (st.borders || []).join(","), pts: st.pts === "all" ? "all" : "", mtu: st.mtu || "", dom: st.show ? "" : "0",
+    v: "dom", b: (st.borders || []).join(","), pts: st.pts === "all" ? "all" : "",
+    mtu: SHOW_DOMAINS ? st.mtu || "" : "", dom: SHOW_DOMAINS && !st.show ? "0" : "",
   };
 
   // ---------- data ----------
@@ -40,7 +43,7 @@
     if (HOURLY) return;
     if (!loading) {
       const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      loading = Promise.all([get("data/np_hourly.json"), get("data/domains/index.json")]).then(([h, i]) => {
+      loading = Promise.all([get("data/np_hourly.json"), SHOW_DOMAINS ? get("data/domains/index.json") : null]).then(([h, i]) => {
         HOURLY = h; INDEX = i && i.days && i.days.length ? i : null;
       });
     }
@@ -197,6 +200,17 @@
     else tip.hidden = true;
   }
 
+  // quadrant shares: how often each zone exports/imports at the same time
+  function stats(xs, ys, za, zb) {
+    const n = xs.length; if (!n) return "";
+    let ee = 0, ei = 0, ie = 0, ii = 0;
+    for (let i = 0; i < n; i++) { const a = xs[i] >= 0, b = ys[i] >= 0; if (a && b) ee++; else if (a) ei++; else if (b) ie++; else ii++; }
+    const p = (k) => `${Math.round((k / n) * 100)}%`, A = NPF.short(za), B = NPF.short(zb);
+    return `<table class="quad"><tr><td></td><th>${B} exports</th><th>${B} imports</th></tr>
+      <tr><th>${A} exports</th><td>${p(ee)}</td><td>${p(ei)}</td></tr>
+      <tr><th>${A} imports</th><td>${p(ie)}</td><td>${p(ii)}</td></tr></table>`;
+  }
+
   // ---------- UI ----------
   function buildSide() {
     const D = NPF.data(), r0 = { i0: 0, i1: D.days.length - 1 };
@@ -242,7 +256,7 @@
     NPF.writeHash();
     const my = ++token;
     await ensureData();
-    const m = await getMtu(st.mtu);
+    const m = SHOW_DOMAINS ? await getMtu(st.mtu) : null;
     if (my !== token) return;
     const grid = $("#dom-grid");
     if (!HOURLY) { grid.innerHTML = `<p class="dom-empty">Hourly net positions are not available yet – the GitHub Action builds them.</p>`; return; }
@@ -262,9 +276,10 @@
       const sl = m ? slice(m, za, zb) : null;
       const pl = { canvas: $(`#dc-${i}`), xs, ys, idx, sl, za, zb, hi: null, hiEdge: null };
       const sub = $(`#dc-sub-${i}`);
-      sub.textContent = m ? `Domain ${fmtLocal(new Date(st.mtu))}` : (INDEX ? "No domain for this MTU" : "");
+      sub.textContent = !SHOW_DOMAINS ? `${xs.length.toLocaleString("en-GB")} hours` : m ? `Domain ${fmtLocal(new Date(st.mtu))}` : (INDEX ? "No domain for this MTU" : "");
       const lim = $(`#dc-lim-${i}`);
-      if (sl && st.show && sl.edges.length) {
+      if (!SHOW_DOMAINS) lim.innerHTML = stats(xs, ys, za, zb);
+      else if (sl && st.show && sl.edges.length) {
         const byName = new Map(); for (const E of sl.edges) byName.set(E.name, Math.max(byName.get(E.name) || 0, E.len));
         const top = [...byName.entries()].sort((p, q) => q[1] - p[1]).slice(0, 4).map(([n]) => `<li title="${n}">${n}</li>`).join("");
         lim.innerHTML = `Limiting CNECs in this plane:<ol>${top}</ol>` + (sl.inside ? "" : `<p>Note: the market result lies outside this slice.</p>`);
@@ -290,9 +305,11 @@
     if (!setupDone) setupDone = (async () => {
       await ensureData();
       buildSide();
-      buildMtuPicker();
-      $("#dom-show").checked = st.show;
-      $("#dom-show").addEventListener("change", (e) => { st.show = e.target.checked; refresh(); });
+      if (SHOW_DOMAINS) {
+        buildMtuPicker();
+        $("#dom-show").checked = st.show;
+        $("#dom-show").addEventListener("change", (e) => { st.show = e.target.checked; refresh(); });
+      }
       document.querySelectorAll("[data-pts]").forEach((b) => {
         b.classList.toggle("on", b.dataset.pts === st.pts);
         b.addEventListener("click", () => { st.pts = b.dataset.pts; document.querySelectorAll("[data-pts]").forEach((x) => x.classList.toggle("on", x === b)); refresh(); });

@@ -8,12 +8,9 @@ flow-based market coupling went live (delivery day 9 June 2022):
 - A detail panel with averages, net energy, share of time in each direction, MTU extremes and a daily/weekly chart
 - A sortable table of all zones and borders
 
-A second view, **2D domains**, shows for each selected Core border A–B (tick several to compare them side by side):
-
-- one point per hour with the net positions of A (x) and B (y), for the selected period or all history
-- the **flow-based domain** of a chosen hourly MTU (last 90 days), cut in the plane of A and B: all other zones stay at
-  that MTU's market result and any change in A + B is offset equally by the other Core zones
-- the market result of that MTU and the CNECs that form the edges of the slice (hover an edge for its name)
+A second view, **2D net positions**, shows for each selected Core border A–B (tick several to compare them side by
+side) one point per hour with the net positions of A (x) and B (y), for the selected period or all history, plus how
+often each combination of export/import occurs.
 
 Periods: all time, last 30 / 90 days, last 12 months, any calendar year, any month, or a custom date
 range. The selected period, unit and selection are kept in the URL, so views can be shared as links.
@@ -28,7 +25,7 @@ not measured physical flows.
 GitHub Action (twice daily)
   scripts/fetch_jao.py    -> data/raw/{netpos,exchanges}/YYYY-MM.csv.gz   raw JAO data, per month
   scripts/build_daily.py  -> docs/data/daily.json, np_hourly.json         daily sums, hourly net positions
-  scripts/fetch_domains.py-> docs/data/domains/YYYY-MM-DD.json           hourly presolved final domains, last 90 days
+  (scripts/fetch_domains.py: hourly flow-based domains, currently switched off)
 GitHub Pages serves docs/  (index.html + app.js aggregate any period in the browser)
 ```
 
@@ -70,7 +67,7 @@ can differ from the sum of its Core border arrows (e.g. DE-LU, NL, PL, FR, RO).
 | Path | What it is |
 |---|---|
 | `docs/index.html`, `docs/app.js`, `docs/style.css` | The map page (Leaflet + Chart.js from cdnjs) |
-| `docs/domains.js` | The 2D domains view |
+| `docs/domains.js` | The 2D net positions view (domain slice code included, off by default) |
 | `docs/data/core_zones.geojson` | Simplified Core bidding zone shapes (Natural Earth 1:50m, DE+LU merged) |
 | `docs/data/border_anchors.json` | Where each border arrow is drawn |
 | `docs/data/context.geojson` | Neighbouring countries for the map background |

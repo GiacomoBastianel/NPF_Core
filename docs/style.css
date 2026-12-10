@@ -185,3 +185,7 @@ body.dom .layout { display: none; }
   .dom-grid { grid-template-columns: minmax(0, 1fr); }
   .dom-main { overflow: visible; }
 }
+.quad { width: auto; margin-top: 4px; font-size: 12px; }
+.quad th, .quad td { padding: 2px 8px; border-bottom: 1px solid var(--border); text-align: right; position: static; cursor: default; }
+.quad th { font-weight: 500; color: var(--text-2); }
+.quad tr:first-child th { background: none; }
