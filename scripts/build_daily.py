@@ -150,6 +150,22 @@ def daily(df: pd.DataFrame, days: pd.DatetimeIndex) -> dict:
     return result
 
 
+def write_hourly(zones: pd.DataFrame, days: pd.DatetimeIndex) -> None:
+    """Hourly average net position per zone for the 2D scatter (15-min MTUs averaged to hours)."""
+    hourly = zones.resample("h").mean()
+    start = hourly.index[0]
+    # index of the first hour of every delivery day in `days`, so the page can cut any period
+    day_start = [int((d.tz_convert("UTC") - start) / pd.Timedelta(hours=1)) for d in days]
+    payload = {
+        "start": start.strftime("%Y-%m-%dT%H:%MZ"),
+        "dayStart": day_start,
+        "zones": {z: [None if pd.isna(v) else int(round(v)) for v in hourly[z]] for z in hourly.columns},
+    }
+    path = OUT.parent / "np_hourly.json"
+    path.write_text(json.dumps(payload, separators=(",", ":")))
+    print(f"wrote {path.relative_to(ROOT)}: {len(hourly)} hours, {path.stat().st_size/1e6:.2f} MB")
+
+
 def main() -> None:
     np_raw, ex_raw = load("netpos"), load("exchanges")
     if np_raw.empty and ex_raw.empty:
@@ -176,6 +192,8 @@ def main() -> None:
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, separators=(",", ":")))
+    if not zones.empty:
+        write_hourly(zones, days)
     print(f"wrote {OUT.relative_to(ROOT)}: {len(days)} days, {len(payload['zones'])} zones, "
           f"{len(payload['borders'])} borders, {OUT.stat().st_size/1e6:.2f} MB")
 
