@@ -36,7 +36,7 @@ GitHub Pages serves docs/  (index.html + app.js aggregate any period in the brow
 
 ## Setup
 
-To open the map, click on `https://giacomobastianel.github.io/NPF_Core/docs/#p=all`.
+To consult the map, click on [this link](https://giacomobastianel.github.io/NPF_Core/docs/#p=all).
 
 
 ### Running locally
