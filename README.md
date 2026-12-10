@@ -36,15 +36,8 @@ GitHub Pages serves docs/  (index.html + app.js aggregate any period in the brow
 
 ## Setup
 
-1. Push this repository to GitHub.
-2. **Settings → Actions → General → Workflow permissions**: choose *Read and write permissions*.
-3. **Actions → Update JAO data → Run workflow** (leave the fields empty). The first run downloads the full
-   history since June 2022. It stops itself after ~5 hours if needed; just run it again to continue.
-4. **Settings → Pages**: *Deploy from a branch*, branch `main`, folder `/docs` (with folder `/ (root)` the
-   root `index.html` redirects to `docs/`, so both work).
-5. Open `https://<your-user>.github.io/<repo>/`.
+To open the map, click on `https://giacomobastianel.github.io/NPF_Core/docs/#p=all`.
 
-After that the workflow runs on its own at 13:17 and 19:17 CET.
 
 ### Running locally
 
