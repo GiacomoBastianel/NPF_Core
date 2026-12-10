@@ -69,16 +69,22 @@ def load(dataset: str) -> pd.DataFrame:
     return df.drop(columns=[c for c in df.columns if c in META_COLS], errors="ignore")
 
 
+# Net position columns that belong to a Core zone. Virtual hubs (ALEGrO's ALBE/ALDE and the
+# hubs for exchanges with neighbouring regions, e.g. hub_DE_NO2_BigHub) are left out: JAO's
+# hub_<zone> value already includes the zone's exchanges through them.
+NP_DIRECT = {z: z for z in CORE_ZONES} | {"DE": "DE_LU", "DELU": "DE_LU"}
+
+
 def zone_series(df: pd.DataFrame) -> pd.DataFrame:
     out = {}
     for col in df.columns:
-        z = norm_zone(re.sub(r"^hub_", "", col, flags=re.I))
-        if z is None or not col.lower().startswith("hub_") and col.upper() not in KNOWN:
+        if not col.lower().startswith("hub_"):
             continue
-        if z in out:  # e.g. DE and DE_LU both present: keep the first complete one
-            out[z] = out[z].fillna(df[col])
-        else:
-            out[z] = pd.to_numeric(df[col], errors="coerce")
+        z = NP_DIRECT.get(col[4:].upper())
+        if z is None:
+            continue
+        v = pd.to_numeric(df[col], errors="coerce")
+        out[z] = out[z].fillna(v) if z in out else v
     return pd.DataFrame(out)
 
 
@@ -151,7 +157,9 @@ def main() -> None:
     zones = zone_series(np_raw) if not np_raw.empty else pd.DataFrame()
     borders, skipped = border_series(ex_raw) if not ex_raw.empty else (pd.DataFrame(), [])
     if skipped:
-        print("exchange columns not recognised as a Core border:", skipped)
+        print(f"ignored {len(skipped)} exchange columns that are not Core-internal borders "
+              "(exchanges with neighbouring regions, e.g. FR_ES, DE_NO2_BIGHUB_VH):")
+        print("  " + ", ".join(skipped))
 
     idx = [x.index for x in (zones, borders) if not x.empty]
     first = min(i.min() for i in idx).tz_convert(TZ).normalize()

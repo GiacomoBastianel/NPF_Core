@@ -35,7 +35,8 @@ GitHub Pages serves docs/  (index.html + app.js aggregate any period in the brow
 2. **Settings → Actions → General → Workflow permissions**: choose *Read and write permissions*.
 3. **Actions → Update JAO data → Run workflow** (leave the fields empty). The first run downloads the full
    history since June 2022. It stops itself after ~5 hours if needed; just run it again to continue.
-4. **Settings → Pages**: *Deploy from a branch*, branch `main`, folder `/docs`.
+4. **Settings → Pages**: *Deploy from a branch*, branch `main`, folder `/docs` (with folder `/ (root)` the
+   root `index.html` redirects to `docs/`, so both work).
 5. Open `https://<your-user>.github.io/<repo>/`.
 
 After that the workflow runs on its own at 13:17 and 19:17 CET.
@@ -49,8 +50,12 @@ python scripts/build_daily.py
 python -m http.server -d docs 8000                 # open http://localhost:8000
 ```
 
-If `build_daily.py` prints "exchange columns not recognised as a Core border", JAO has changed a column name:
-add the new spelling to `ALIASES` in `scripts/build_daily.py`.
+`build_daily.py` lists the exchange columns it ignores. Exchanges with neighbouring regions (FR–ES and the
+virtual hubs for the Nordic, Baltic and BG links) are expected there. If a Core border such as `border_AT_CZ` ever
+shows up in that list, JAO has changed a column name: add the new spelling to `ALIASES` in `scripts/build_daily.py`.
+
+Note: JAO's net position of a zone includes its exchanges with those neighbouring regions, so a zone's value
+can differ from the sum of its Core border arrows (e.g. DE-LU, NL, PL, FR, RO).
 
 ## Files
 
