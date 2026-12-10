@@ -64,7 +64,10 @@ can differ from the sum of its Core border arrows (e.g. DE-LU, NL, PL, FR, RO).
 | `docs/index.html`, `docs/app.js`, `docs/style.css` | The map page (Leaflet + Chart.js from cdnjs) |
 | `docs/data/core_zones.geojson` | Simplified Core bidding zone shapes (Natural Earth 1:50m, DE+LU merged) |
 | `docs/data/border_anchors.json` | Where each border arrow is drawn |
+| `docs/data/context.geojson` | Neighbouring countries for the map background |
 | `docs/data/daily.json` | Generated: daily aggregates used by the page |
 | `data/raw/` | Generated: raw JAO data, one gzipped CSV per month |
 
-Map tiles © OpenStreetMap contributors © CARTO. Boundaries: Natural Earth (public domain).
+The background (neighbouring countries) is drawn from Natural Earth data, so no map-tile service or API key is needed.
+For a detailed tiled background, paste a free CARTO basemap key into `CARTO_KEY` at the top of `docs/app.js`.
+Boundaries: Natural Earth (public domain).

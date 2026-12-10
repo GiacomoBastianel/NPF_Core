@@ -15,6 +15,11 @@
   const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
+  // Leave empty for the self-contained background. Paste a free CARTO basemap key here
+  // (https://carto.com/basemaps/apikey) to use detailed map tiles instead.
+  const CARTO_KEY = "";
+  let CONTEXT = null;
+
   const state = { period: "all", unit: "mw", sel: null, tab: "zones", sortKey: "abs", sortDir: -1, showBorders: true };
   let DATA, GEO, ANCHORS, map, zoneLayer, labelLayer, flowLayer, chart;
   const labelPts = {};
@@ -145,12 +150,19 @@
 
   // ---------- map ----------
   function buildMap() {
-    map = L.map("map", { zoomSnap: 0.25, minZoom: 4, maxZoom: 9, attributionControl: true });
-    const tiles = dark ? "dark_nolabels" : "light_nolabels";
-    L.tileLayer(`https://{s}.basemaps.cartocdn.com/${tiles}/{z}/{x}/{y}{r}.png`, {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a> · Borders: Natural Earth',
-      subdomains: "abcd",
-    }).addTo(map);
+    map = L.map("map", { zoomSnap: 0.25, minZoom: 4, maxZoom: 9, attributionControl: true, maxBounds: [[30, -20], [66, 45]] });
+    if (CARTO_KEY) {
+      // Optional detailed background tiles (free key: https://carto.com/basemaps/apikey)
+      const style = dark ? "dark_nolabels" : "light_nolabels";
+      L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`, {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a> · Borders: Natural Earth',
+      }).addTo(map);
+    } else {
+      // Self-contained background: neighbouring countries from Natural Earth, no tile service needed
+      map.attributionControl.addAttribution("Borders: Natural Earth");
+      if (CONTEXT) L.geoJSON(CONTEXT, { interactive: false,
+        style: { weight: 0.8, color: css("--surface"), fillColor: css("--land"), fillOpacity: 1 } }).addTo(map);
+    }
     map.createPane("flows"); map.getPane("flows").style.zIndex = 650;
     map.createPane("labels"); map.getPane("labels").style.zIndex = 640;
 
@@ -437,7 +449,8 @@
     HOWTO = $("#detail").innerHTML;
     const get = (u) => fetch(u, { cache: "no-cache" }).then((x) => { if (!x.ok) throw new Error(u + " " + x.status); return x.json(); });
     try {
-      [DATA, GEO, ANCHORS] = await Promise.all([get("data/daily.json"), get("data/core_zones.geojson"), get("data/border_anchors.json")]);
+      [DATA, GEO, ANCHORS, CONTEXT] = await Promise.all([get("data/daily.json"), get("data/core_zones.geojson"),
+        get("data/border_anchors.json"), CARTO_KEY ? null : get("data/context.geojson").catch(() => null)]);
     } catch (e) {
       $("#range-label").textContent = "Could not load data (" + e.message + "). Has the GitHub Action run yet?";
       return;
